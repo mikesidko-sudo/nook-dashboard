@@ -1,0 +1,35 @@
+name: Update Nook Dashboard
+
+on:
+  schedule:
+    - cron: '0 * * * *'  # Запуск щогодини
+  workflow_dispatch:     # Дозволяє запускати вручну кнопкою
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install pillow
+
+      - name: Generate dashboard
+        run: python generate.py
+
+      - name: Commit and push image
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add dashboard.png
+          git commit -m "Update dashboard" || exit 0
+          git push
